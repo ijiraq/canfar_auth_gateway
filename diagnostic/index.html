@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CANFAR · Session diagnostic</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f1f6f9;color:#17314a;font:16px/1.5 system-ui,sans-serif}
+main {max-width:760px;margin:5vh auto;padding:clamp(16px,4vw,36px)}
+header {color:#086c71;letter-spacing:.12em;font-size:.8rem;font-weight:750}
+h1 {font-size:clamp(1.65rem,5vw,2.35rem);line-height:1.2;margin:12px 0}
+section {background:white;border:1px solid #cfdee7;border-radius:14px;overflow:hidden;margin:24px 0}
+table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td {padding:14px clamp(6px,2vw,16px);text-align:left;border-bottom:1px solid #e3ecf1}
+td,thead th:not(:first-child) {text-align:center}
+thead {background:#17314a;color:white}
+tbody th {font-weight:500}
+td {font-weight:650;color:#586579}
+td.yes {color:#00685c;background:#ebfaf6}
+#status,footer {font-size:.91rem;color:#465c70}
+#status {margin:12px 16px}
+nav {display:flex;flex-wrap:wrap;gap:12px}
+a {display:inline-block;padding:10px 16px;background:#0b6370;color:white;border-radius:8px;text-decoration:none;font-weight:600}
+a+ a {background:white;color:#0b6370;border:1px solid #0b6370}
+footer {margin-top:22px}
+@media (max-width:480px){table{font-size:.85rem}}
+</style>
+<main>
+<header>CANFAR &nbsp; / &nbsp; CONTRIBUTED SESSION</header>
+<h1>What reached this session?</h1>
+<p>Compare the page request with a WebSocket handshake from this tab. Each result applies only to this page load.</p>
+<section>
+<table>
+<thead><tr><th scope="col">Check</th><th scope="col">HTTP</th><th scope="col">WebSocket</th></tr></thead>
+<tbody>
+<tr><th scope="row">Authorization present</th><td>{{authorization}}</td><td id="authorization">…</td></tr>
+<tr><th scope="row">Cookie present</th><td>{{cookie}}</td><td id="cookie">…</td></tr>
+<tr><th scope="row">Session assertion present</th><td>{{assertion}}</td><td id="assertion">…</td></tr>
+<tr><th scope="row">Origin matches</th><td>{{origin}}</td><td id="origin">…</td></tr>
+</tbody>
+</table>
+<p id="status" role="status">Waiting for the WebSocket check. JavaScript is required.</p>
+</section>
+<p><strong>Identity and owner match are unverified.</strong> Any cookie can produce a Yes. Browsers often omit Origin on an ordinary page load.</p>
+<nav><a href="{{login}}">Sign in at CADC and return</a><a href="./">Run again</a></nav>
+<footer>This page reports header presence only. It does not display credentials, save results or log requests. Enter credentials only on the CADC site.</footer>
+</main>
+<script src="diagnostic.js"></script>
+</html>

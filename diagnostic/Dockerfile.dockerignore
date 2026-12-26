@@ -1,0 +1,7 @@
+**
+!pyproject.toml
+!uv.lock
+!diagnostic/
+!diagnostic/app.py
+!diagnostic/index.html
+!diagnostic/diagnostic.js
