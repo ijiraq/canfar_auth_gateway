@@ -1,0 +1,11 @@
+# In the existing image build, provide the reviewed project as the named
+# BuildKit context "gateway". Assumes uv and Python >= 3.11 in the base.
+# Run as the image builder, before switching to the session user.
+COPY --from=gateway /pyproject.toml /uv.lock /opt/canfar-auth-gateway/
+COPY --from=gateway /src/ /opt/canfar-auth-gateway/src/
+RUN cd /opt/canfar-auth-gateway && \
+    UV_PROJECT_ENVIRONMENT=/opt/canfar-auth-gateway/venv \
+    uv sync --locked --no-python-downloads --no-dev --no-editable
+
+# Keep the existing ENTRYPOINT, CMD, PATH and notebook / headless dispatch.
+# Use the wrapper only in the existing contributed launch branch.

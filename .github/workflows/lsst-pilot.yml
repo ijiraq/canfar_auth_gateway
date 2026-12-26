@@ -1,0 +1,33 @@
+name: Check LSST gateway pilot
+on:
+  workflow_dispatch:
+    inputs:
+      base_digest:
+        description: Reviewed images.canfar.net/lsst/sciplat-lab digest (sha256 and 64 hex digits)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_DIGEST: ${{ inputs.base_digest }}
+      PILOT: local/lsst-gateway:pilot
+    steps:
+      - name: Check digest format
+        shell: bash
+        run: '[[ "$BASE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]'
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build locally on the runner
+        run: |
+          docker build --platform linux/amd64 \
+            --build-arg "LSST_IMAGE=images.canfar.net/lsst/sciplat-lab@$BASE_DIGEST" \
+            -f integrations/lsst/Dockerfile -t "$PILOT" .
+      - name: Check the contributed launcher offline
+        run: bash integrations/lsst/check-image.sh "$PILOT"

@@ -1,0 +1,13 @@
+**
+!pyproject.toml
+!uv.lock
+!src/
+!src/canfar_auth_gateway/
+!src/canfar_auth_gateway/*.py
+!integrations/
+!integrations/lsst/
+!integrations/lsst/webterm.sh
+**/__pycache__/
+**/*.pyc
+**/*.pem
+**/*.key
