@@ -7,10 +7,51 @@ The gateway has no notebook or headless startup hooks.
 
 **Deployment is blocked until the platform confirms a trusted authentication service
 and browser origin isolation.** This repository implements the verifier and proxy.
-The assertion format below is a proposed interface. No current CANFAR issuer, cookie
-delivery, or signing key has been established. Without trust configuration the
+The assertion format below is a proposed interface. A browser test showed
+cookie delivery after login on both HTTP and WebSocket requests. We have yet
+to confirm a trusted assertion issuer and verification key. Without trust configuration the
 launcher exits before starting the application. With configuration but no signed
 identity, requests receive 401.
+
+## What the CADC browser test established
+
+In a fresh private window, the session received no Cookie header. After the
+CADC login redirect, both the page request and the WebSocket upgrade included
+a Cookie header. Neither carried Authorization or X-Canfar-Session-Assertion.
+The diagnostic checked only header presence. These observations cannot identify
+the cookie, establish its validity or determine which account signed in.
+
+### CADC identity integration
+
+The [CADC access service](https://github.com/opencadc/ac/tree/main/access)
+documents SSO cookie issuance and a configured verification key.
+[ACIdentityManager](https://github.com/opencadc/ac/blob/main/cadc-access-control-identity/src/main/java/ca/nrc/cadc/ac/ACIdentityManager.java)
+uses the CADC [TokenValidator](https://github.com/opencadc/core/blob/main/cadc-util/src/main/java/ca/nrc/cadc/auth/TokenValidator.java)
+to validate a subject. Obtaining a complete POSIX identity can require an
+additional service lookup. A verification key alone does not guarantee that the
+result includes the login needed for an owner check.
+
+[Skaha's login handling](https://github.com/opencadc/science-platform/blob/dae2117df4ea5f9410b991aa53e6483a0899ff83/skaha/src/main/java/org/opencadc/skaha/SkahaAction.java#L292-L316)
+requires a POSIX principal and can fill a missing username from an authenticated
+HTTP principal. The [contributed launcher](https://github.com/opencadc/science-platform/blob/dae2117df4ea5f9410b991aa53e6483a0899ff83/helm/skaha-config/launch-contributed.yaml#L28-L31)
+provides the session owner and ID. It cannot establish who is currently visiting.
+
+Before enabling a terminal, confirm with the platform operator where the
+trusted CADC validator runs, how it provides the canonical login on HTTP and
+WebSocket requests, and how the browser origin is isolated. Keep validation
+within that trust boundary. Do not pass a reusable SSO credential to the
+terminal or expose it through a diagnostic response. The gateway only accepts
+the session-specific assertion defined below.
+
+Use a harmless backend for staging. Check anonymous, signed-in owner, signed-in
+different user and signed-out requests in sequence. Require a fresh decision
+when reconnecting. A new handshake after logout must fail even if a browser
+still sends a cookie. The local test below uses a simulated issuer and tests
+only the gateway side of this contract.
+
+```sh
+uv run --frozen pytest -q tests/test_proxy.py -k visitor_sequence
+```
 
 ## Where login belongs
 

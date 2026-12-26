@@ -170,3 +170,34 @@ async def test_duplicate_headers_on_wire(client, seen, signed):
     finally:
         writer.close()
         await writer.wait_closed()
+
+
+async def test_visitor_sequence(client, seen, signed, policy):
+    """Recheck identity on each navigation and upgrade, even on a reused connection."""
+    browser = {"Cookie": "sample=fixture", "X-Forwarded-User": policy.owner}
+    for headers, expected in [
+        ({}, 401),
+        (browser, 401),
+        (browser | signed(), 200),
+        (browser | signed(sub="visitor"), 403),
+        (browser | signed(aud=policy.origin + "/session/contrib/elsewhere/"), 401),
+        (browser, 401),  # after logout the front end no longer vouches for the visitor
+    ]:
+        hits = len(seen)
+        async with client.get("/", headers=headers) as page:
+            assert page.status == expected
+            assert "sample=fixture" not in await page.text()
+        if expected == 200:
+            async with client.ws_connect(
+                "/ws", headers=headers, origin=policy.origin, protocols=["tty"]
+            ) as ws:
+                await ws.send_str("owner")
+                assert await ws.receive_str() == "owner"
+            assert len(seen) == hits + 2
+            for _, forwarded, _ in seen[hits:]:
+                assert all(name not in forwarded for name in headers)
+        else:
+            with pytest.raises(WSServerHandshakeError) as failed:
+                await client.ws_connect("/ws", headers=headers, origin=policy.origin)
+            assert failed.value.status == expected
+            assert len(seen) == hits

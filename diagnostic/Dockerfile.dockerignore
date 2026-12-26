@@ -5,3 +5,7 @@
 !diagnostic/app.py
 !diagnostic/index.html
 !diagnostic/diagnostic.js
+!src/
+!src/canfar_auth_gateway/
+!src/canfar_auth_gateway/*.py
+**/__pycache__/

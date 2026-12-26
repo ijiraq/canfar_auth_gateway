@@ -1,8 +1,9 @@
 "use strict";
-const keys = ["authorization", "cookie", "assertion", "origin"];
+const keys = ["identity", "owner", "authorization", "cookie", "assertion", "origin"];
 const statusLine = document.getElementById("status");
 function highlight() {
   document.querySelectorAll("td").forEach(cell => {
+    cell.classList.toggle("no", cell.textContent === "No");
     cell.classList.toggle("yes", cell.textContent === "Yes");
   });
 }
@@ -15,7 +16,10 @@ function finish(result) {
   if (complete) return;
   complete = true;
   for (const key of keys) {
-    document.getElementById(key).textContent = result ? (result[key] ? "Yes" : "No") : "—";
+    const value = result?.[key];
+    const allowed = ["Yes", "No", "Unavailable", "Unchecked"];
+    document.getElementById(key).textContent = typeof value === "boolean"
+      ? (value ? "Yes" : "No") : (allowed.includes(value) ? value : "—");
   }
   highlight();
   statusLine.textContent = result ? "Both checks complete. The WebSocket has closed." :

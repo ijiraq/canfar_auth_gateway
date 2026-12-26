@@ -16,6 +16,10 @@ td,thead th:not(:first-child) {text-align:center}
 thead {background:#17314a;color:white}
 tbody th {font-weight:500}
 td {font-weight:650;color:#586579}
+.decision th {font-weight:700}
+.decision:nth-child(2) {border-bottom:3px solid #b7cfd9}
+.decision td.no {color:#9b351b;background:#fff6f2}
+code {overflow-wrap:anywhere}
 td.yes {color:#00685c;background:#ebfaf6}
 #status,footer {font-size:.91rem;color:#465c70}
 #status {margin:12px 16px}
@@ -23,16 +27,18 @@ nav {display:flex;flex-wrap:wrap;gap:12px}
 a {display:inline-block;padding:10px 16px;background:#0b6370;color:white;border-radius:8px;text-decoration:none;font-weight:600}
 a+ a {background:white;color:#0b6370;border:1px solid #0b6370}
 footer {margin-top:22px}
-@media (max-width:480px){table{font-size:.85rem}}
+@media (max-width:480px){table{font-size:.78rem}}
 </style>
 <main>
 <header>CANFAR &nbsp; / &nbsp; CONTRIBUTED SESSION</header>
-<h1>What reached this session?</h1>
-<p>Compare the page request with a WebSocket handshake from this tab. Each result applies only to this page load.</p>
+<h1>Does this session belong to you?</h1>
+<p>{{summary}}</p>
 <section>
 <table>
 <thead><tr><th scope="col">Check</th><th scope="col">HTTP</th><th scope="col">WebSocket</th></tr></thead>
 <tbody>
+<tr class="decision"><th scope="row">Identity verified</th><td>{{identity}}</td><td id="identity">…</td></tr>
+<tr class="decision"><th scope="row">Matches <code>skaha_username</code></th><td>{{owner}}</td><td id="owner">…</td></tr>
 <tr><th scope="row">Authorization present</th><td>{{authorization}}</td><td id="authorization">…</td></tr>
 <tr><th scope="row">Cookie present</th><td>{{cookie}}</td><td id="cookie">…</td></tr>
 <tr><th scope="row">Session assertion present</th><td>{{assertion}}</td><td id="assertion">…</td></tr>
@@ -41,9 +47,9 @@ footer {margin-top:22px}
 </table>
 <p id="status" role="status">Waiting for the WebSocket check. JavaScript is required.</p>
 </section>
-<p><strong>Identity and owner match are unverified.</strong> Any cookie can produce a Yes. Browsers often omit Origin on an ordinary page load.</p>
+<p>Only a verified identity can be checked against the session owner. A cookie alone proves neither. Browsers often omit Origin on a page load.</p>
 <nav><a href="{{login}}">Sign in at CADC and return</a><a href="./">Run again</a></nav>
-<footer>This page reports header presence only. It does not display credentials, save results or log requests. Enter credentials only on the CADC site.</footer>
+<footer>Each check applies to this page load. No names or credentials are displayed. The diagnostic does not save results or log requests. Enter credentials only on the CADC site.</footer>
 </main>
 <script src="diagnostic.js"></script>
 </html>
